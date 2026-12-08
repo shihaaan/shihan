@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shihan Spec Sheet</title>
+<title>Shihan's Spec Sheet</title>
 <meta name="claude:search" content="A personal portfolio for Shihan, a UX designer working in IT support in Aotearoa New Zealand, laid out as a manufacturer's technical specification sheet. A hairline ruler runs across the top, and numbered sections cover The Uncover Project websites, SHIFT Studio, his car photography as SS96, a stint log of past roles and contact details. Looks like the data sheet at the back of a car brochure.">
 <meta name="description" content="Shihan: UX designer working in IT support in Aotearoa New Zealand. The Uncover Project, SHIFT Studio and SS96.">
 <link rel="artifact-thumbnail" href="og-spec-sheet.png">
@@ -26,8 +26,61 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <script>
-/* Apply a saved mode before the first paint, so the page never flashes the other theme. */
-try{var m=localStorage.getItem("ss96-mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m);}catch(e){}
+/* Theme follows the sun over Hamilton, where the site is written: light between sunrise and sunset,
+   dark the rest of the time. Sunrise and sunset come from the standard sunrise equation, so they
+   move through the year. The toggle overrides it and the choice is remembered. Runs before the
+   first paint so the page never flashes the other theme. */
+(function(){
+  var KEY="ss96-mode", LAT=-37.787, LON=175.279, root=document.documentElement;
+
+  function daylight(now){
+    var rad=Math.PI/180,
+        J=now.getTime()/86400000+2440587.5,
+        n=Math.round(J-2451545.0009+LON/360),
+        Js=n-LON/360+0.0009,
+        M=(357.5291+0.98560028*Js)%360,
+        C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad),
+        L=(M+C+180+102.9372)%360,
+        Jt=2451545.0+Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad),
+        sinD=Math.sin(L*rad)*Math.sin(23.44*rad),
+        cosD=Math.cos(Math.asin(sinD)),
+        cosW=(Math.sin(-0.833*rad)-Math.sin(LAT*rad)*sinD)/(Math.cos(LAT*rad)*cosD);
+    if(cosW>=1)return false;   /* sun stays down all day */
+    if(cosW<=-1)return true;   /* sun stays up all day */
+    var w=Math.acos(cosW)/rad,
+        rise=(Jt-w/360-2440587.5)*86400000,
+        set=(Jt+w/360-2440587.5)*86400000,
+        t=now.getTime();
+    return t>=rise&&t<set;
+  }
+
+  function saved(){try{var m=localStorage.getItem(KEY);return m==="light"||m==="dark"?m:null;}catch(e){return null;}}
+  function bySun(){try{return daylight(new Date())?"light":"dark";}catch(e){return "light";}}
+  function current(){return root.getAttribute("data-theme")==="dark"?"dark":"light";}
+  function apply(m){root.setAttribute("data-theme",m);}
+
+  apply(saved()||bySun());
+
+  document.addEventListener("DOMContentLoaded",function(){
+    var btn=document.getElementById("mode"),txt=document.getElementById("mode-txt");
+    if(!btn)return;
+    function label(){
+      var next=current()==="dark"?"light":"dark";
+      if(txt)txt.textContent=next.charAt(0).toUpperCase()+next.slice(1);
+      btn.setAttribute("aria-label","Switch to "+next+" mode");
+      btn.title="Switch to "+next+" mode";
+    }
+    btn.addEventListener("click",function(){
+      var next=current()==="dark"?"light":"dark";
+      apply(next);
+      try{localStorage.setItem(KEY,next);}catch(e){}
+      label();
+    });
+    /* With no saved choice, keep following the sun while the page is open. */
+    setInterval(function(){if(!saved()){var m=bySun();if(m!==current()){apply(m);label();}}},300000);
+    label();
+  });
+})();
 </script>
 <style>
 /* Layout idea: a manufacturer's specification sheet, kept to one page. Hairline ruler across the top,
@@ -178,6 +231,7 @@ p:last-child{margin-bottom:0}
 .docstrip div{background:var(--panel);padding:11px 13px}
 .docstrip dt{margin:0}
 .docstrip dd{margin:4px 0 0;font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.docstrip{grid-template-columns:1fr}}
 </style>
 <section class="titleblock" aria-labelledby="sheet-title">
   <div class="wrap">
@@ -402,7 +456,8 @@ table.hist .cls{font-family:var(--f-mono);font-size:12.5px;text-align:right;whit
 <div class="scale" aria-hidden="true"></div>
 
 <style>
-.email-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+.email-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:28px}
+@media (max-width:560px){.email-row{flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:30px}}
 .email{font-family:var(--f-mono);font-size:clamp(18px,4vw,28px);font-weight:500;letter-spacing:-.01em;text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:2px}
 .copy{font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:0;padding:9px 13px;cursor:pointer}
 .copy:hover{background:var(--mark)}
@@ -435,6 +490,7 @@ table.hist .cls{font-family:var(--f-mono);font-size:12.5px;text-align:right;whit
 <style>
 footer{border-top:1px solid var(--rule);background:var(--panel)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:18px;padding-bottom:24px;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+@media (max-width:560px){footer .wrap{flex-direction:column;align-items:flex-start;gap:7px}}
 footer b{color:var(--accent);font-weight:600}
 </style>
 <footer>
@@ -475,30 +531,7 @@ footer b{color:var(--accent);font-weight:600}
   window.addEventListener('resize',function(){if(window.innerWidth>640)close();});
 })();
 
-/* Light/dark toggle. With no saved choice the page follows the system; a click sets and remembers one. */
-(function(){
-  var root=document.documentElement,btn=document.getElementById('mode'),txt=document.getElementById('mode-txt'),
-      sys=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-  function current(){
-    var set=root.getAttribute('data-theme');
-    if(set==='dark'||set==='light')return set;
-    return sys&&sys.matches?'dark':'light';
-  }
-  function label(){
-    var next=current()==='dark'?'light':'dark';
-    txt.textContent=next.charAt(0).toUpperCase()+next.slice(1);
-    btn.setAttribute('aria-label','Switch to '+next+' mode');
-    btn.title='Switch to '+next+' mode';
-  }
-  btn.addEventListener('click',function(){
-    var next=current()==='dark'?'light':'dark';
-    root.setAttribute('data-theme',next);
-    try{localStorage.setItem('ss96-mode',next);}catch(e){}
-    label();
-  });
-  if(sys&&sys.addEventListener)sys.addEventListener('change',function(){if(!root.getAttribute('data-theme'))label();});
-  label();
-})();
+
 (function(){
   var btn=document.getElementById('copy-email'),status=document.getElementById('copy-status'),email=document.getElementById('email'),t;
   function say(m){status.textContent=m;clearTimeout(t);t=setTimeout(function(){status.textContent='';},2500);}
@@ -524,7 +557,14 @@ footer b{color:var(--accent);font-weight:600}
     tg.focus({preventScroll:true});
     clean();
   });
+  /* Arrived with a #section (an old link, a bookmark): jump there, then drop it from the address bar. */
   if(location.hash){window.addEventListener("load",function(){setTimeout(clean,0);});}
+  /* Anything else that sets a hash, such as the back button. */
+  window.addEventListener("hashchange",function(){
+    var t=location.hash&&document.getElementById(location.hash.slice(1));
+    if(t)t.scrollIntoView({behavior:"auto",block:"start"});
+    clean();
+  });
 })();
 </script>
 </body>
