@@ -91,15 +91,15 @@
 :root{
   color-scheme:light;
   --paper:#f1efe9; --panel:#fbfaf6; --rule:#c6ccd8; --ink:#17203a; --muted:#5c6878;
-  --accent:#2a4fa8; --mark:#2f4e9e; --live:#c4420e; --brand:#e8521a; --slash:#a9b0bf; --tint:rgba(29,78,192,.12);
+  --accent:#2a4fa8; --mark:#2f4e9e; --live:#b83d10; --brand:#d44b18; --slash:#a9b0bf; --tint:rgba(29,78,192,.12);
   --feat-bg:#121213; --feat-ink:#f1efe9; --feat-muted:#b4b0a8; --feat-line:rgba(241,239,233,.18); --feat-accent:#ff5a1f;
   --f-display:"Barlow Condensed","Arial Narrow",sans-serif;
   --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --gut:clamp(16px,4vw,40px);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0f1523;--panel:#161d2e;--rule:#2b3448;--ink:#e9ecf3;--muted:#959db0;--accent:#9ab4ff;--mark:#96aee8;--live:#ff8a4c;--brand:#ff7a3f;--slash:#5e667a;--tint:rgba(127,166,255,.14);--feat-bg:#1b2030;--feat-ink:#eef0f5;--feat-muted:#a6adbd;--feat-line:#394154;--feat-accent:#ff5a1f}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#0f1523;--panel:#161d2e;--rule:#2b3448;--ink:#e9ecf3;--muted:#959db0;--accent:#9ab4ff;--mark:#96aee8;--live:#ff8a4c;--brand:#ff7a3f;--slash:#5e667a;--tint:rgba(127,166,255,.14);--feat-bg:#1b2030;--feat-ink:#eef0f5;--feat-muted:#a6adbd;--feat-line:#394154;--feat-accent:#ff5a1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0f1523;--panel:#161d2e;--rule:#2b3448;--ink:#e9ecf3;--muted:#959db0;--accent:#9ab4ff;--mark:#96aee8;--live:#ff8347;--brand:#ff7034;--slash:#5e667a;--tint:rgba(127,166,255,.14);--feat-bg:#1b2030;--feat-ink:#eef0f5;--feat-muted:#a6adbd;--feat-line:#394154;--feat-accent:#ff5a1f}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0f1523;--panel:#161d2e;--rule:#2b3448;--ink:#e9ecf3;--muted:#959db0;--accent:#9ab4ff;--mark:#96aee8;--live:#ff8347;--brand:#ff7034;--slash:#5e667a;--tint:rgba(127,166,255,.14);--feat-bg:#1b2030;--feat-ink:#eef0f5;--feat-muted:#a6adbd;--feat-line:#394154;--feat-accent:#ff5a1f}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:74px;background:var(--paper)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -165,10 +165,15 @@ p:last-child{margin-bottom:0}
   background-size:8px 5px,48px 11px;
   background-repeat:repeat-x,repeat-x;
   background-position:left bottom,left bottom}
+.rule-redline{position:absolute;inset:0;clip-path:inset(0 0 0 89%);
+  background-image:
+    repeating-linear-gradient(to right,var(--brand) 0 1px,transparent 1px 8px),
+    repeating-linear-gradient(to right,var(--brand) 0 1px,transparent 1px 48px);
+  background-size:8px 5px,48px 11px;background-repeat:repeat-x,repeat-x;background-position:left bottom,left bottom}
 .rule-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--tint)}
-.rule-needle{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--mark)}
+.rule-needle{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--brand);z-index:2}
 .rule-needle::after{content:"";position:absolute;left:-3px;top:0;width:0;height:0;
-  border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--mark)}
+  border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--brand)}
 .bar .wrap{display:flex;align-items:center;gap:18px;min-height:52px}
 .bar-id{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}
 .bar-no{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--paper);background:var(--ink);padding:3px 7px}
@@ -200,7 +205,7 @@ p:last-child{margin-bottom:0}
 @media (max-width:420px){.bar-name{display:none}}
 </style>
 <header class="bar">
-  <div class="topruler" aria-hidden="true"><span class="rule-fill" id="rule-fill"></span><span class="rule-needle" id="rule-needle"></span></div>
+  <div class="topruler" aria-hidden="true"><span class="rule-redline"></span><span class="rule-fill" id="rule-fill"></span><span class="rule-needle" id="rule-needle"></span></div>
   <div class="wrap">
     <a class="bar-id" href="#top"><span class="bar-no">SS96</span><span class="bar-name">Shihan</span></a>
     <button class="idx" id="idx" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open the section index">
